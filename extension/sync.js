@@ -36,7 +36,7 @@ const TOKEN_FILE = path.join(DB, 'sync-token');
 const CONFIG_FILE = path.join(DB, 'sync.json');
 const MIRROR_FILE = path.join(DB, 'sync-assets.json');
 // Recopiés dans les deux sens / seulement de la régie en ligne vers celle sur place
-const BOTH = [...NAMES, 'transition', 'vetoTeams'];
+const BOTH = [...NAMES, 'transition', 'vetoTeams', 'stageTimer'];
 const DOWN = ['valorantData', 'vetoTeamsInfo'];
 const ALL = [...BOTH, ...DOWN];
 const CHUNK = 256 * 1024;                // caractères par morceau (≤ 768 ko en UTF-8)

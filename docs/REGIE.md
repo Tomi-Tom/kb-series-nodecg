@@ -2,7 +2,7 @@
 
 Pour le régisseur : à quoi sert chaque panneau, section par section, dans l'ordre des onglets ; puis l'import des joueurs depuis tracker.gg, pas à pas.
 
-La régie s'ouvre sur http://localhost:9090. Les onglets sont en haut : **MAIN WORKSPACE**, **1. MATCH & JOUEURS**, **2. ÉCRANS & TOURNOI**, **3. DONNÉES**. En haut à droite, **ASSETS** sert à envoyer les logos et les photos (voir [Équipes & Joueurs](#équipes--joueurs)).
+La régie s'ouvre sur http://localhost:9090. Les onglets sont en haut : **MAIN WORKSPACE**, **1. MATCH & JOUEURS**, **2. ÉCRANS & TOURNOI**, **3. DONNÉES**, **4. STAGE TIMER**. En haut à droite, **ASSETS** sert à envoyer les logos et les photos (voir [Équipes & Joueurs](#équipes--joueurs)).
 
 ## Le vocabulaire commun
 | À l'écran | Signification |
@@ -185,6 +185,19 @@ Onglet à part (pleine largeur), pour configurer les boutons de Bitfocus Compani
 - **Référence** : généralités, codes de réponse, identifiants du moment (presets, maps), puis chaque route avec sa description et **Construire le bouton** (menus des paramètres, valeurs à copier, **▶ Tester**, **Copier en curl**). Tester une action agit sur le direct : 2 clics.
 
 ---
+
+## 4. STAGE TIMER
+
+### Stage Timer · écrans de production
+Un temps affiché en très grand sur les écrans de l'équipe (plateau, régie, coulisses). **Jamais à l'antenne** : il n'est pas dans `stream.html`, le public ne le voit pas. L'aperçu du panneau est le vrai écran.
+- **Presets** : la liste de départ propose **Next Game In** (15 min), **Player Entrance** (3 min), **Normal Observing** et **Tech Pause** (chronos), **Tactical Timeout** (1 min), **Map Break** (5 min), **Interview** (3 min) et **Analyst Desk** (10 min). Un clic lance le preset (2 clics si un temps tourne déjà) ; celui en cours est encadré. **↑ ↓** pour les ranger, **✕** pour supprimer (2 clics). Pour en créer un : prépare un temps dans **Nouveau temps**, donne-lui un nom, puis **Ajouter aux presets** (ou Entrée). Avec **Afficher ce nom en titre au lancement**, le nom remplace le titre à chaque lancement ; sinon le titre ne change pas. Sans nom saisi, le preset porte son temps et ne change pas le titre. Pour modifier un preset : supprime-le et recrée-le.
+- **Nouveau temps** : **Minuteur** (une durée), **Jusqu'à une heure** (ex. 20:00), **Chrono** (compte depuis zéro, limite facultative), puis **▶ Démarrer**. Si un temps tourne déjà, le remplacer demande 2 clics.
+- **Global Time** : les écrans affichent l'heure actuelle à la place du temps, sans barre ni lueur (le titre reste). Le temps en cours continue sans être affiché, et la ligne d'état du panneau le rappelle. Le bouton y revient ; lancer un temps coupe aussi Global Time.
+- **Commandes** : **Pause** / **Reprendre** (pas pour **Jusqu'à une heure** : l'heure visée ne bouge pas), **−10 s** à **−5 min** et **+10 s** à **+5 min** en direct, **Remettre à zéro** (2 clics).
+- **Titre au-dessus du temps** : texte, **Afficher le titre**, **Taille**, **Couleur** (**Suit le temps** : bleu, puis orange et rouge avec le temps), **Alignement**. Appliqué dès que le champ change. Masqué, il laisse le temps grandir. Un titre long rétrécit pour tenir sur une ligne.
+- **Seuils de couleur** : **Orange** et **Rouge**, en secondes restantes (2:00 et 0:30 par défaut). Le rouge ne peut pas arriver avant l'orange : le seuil modifié garde sa valeur, l'autre s'y adapte.
+- **À zéro** : le temps continue en dépassement (`+00:12`), en rouge, et la lueur bat plus vite.
+- **Ouvrir sur un écran** : copie l'adresse et ouvre-la sur autant d'écrans que voulu, puis F11. Un autre appareil a besoin de `start-reseau.bat`, et de `?key=TA_CLE` si la régie a un mot de passe ([OBS.md](OBS.md#régie-protégée-par-un-mot-de-passe)). Un écran coupé du serveur affiche **HORS LIGNE** : son temps continue, mais il ne reçoit plus les commandes.
 
 ## Importer les joueurs depuis tracker.gg
 tracker.gg refuse les demandes venant du serveur de la régie : l'import passe par **ton** navigateur. Tout se fait dans le panneau **Équipes & Joueurs**. Le joueur doit avoir un profil tracker.gg public avec des parties classées cette saison.

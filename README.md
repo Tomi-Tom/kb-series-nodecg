@@ -37,6 +37,7 @@ Scènes d'attente, overlays et transition se pilotent ensuite depuis la **Régie
 | **Écrans (attente, pause, fin)** | 2. Écrans & Tournoi | Compte à rebours, textes des écrans, infos du tournoi |
 | **Bracket & Groupes** | 2. Écrans & Tournoi | Classement des groupes et phase finale |
 | **Données · sauvegarde, import, réglages** | 3. Données | Exporter / importer, sauvegardes, données de test, réinitialisation, jeton Bitfocus Companion, deux régies (en ligne ↔ sur place) |
+| **Stage Timer · écrans de production** | 4. Stage Timer | Minuteur, heure cible ou chrono sur les écrans de l'équipe (jamais à l'antenne) : presets, titre et ses options, Global Time (l'heure actuelle à la place du temps) |
 | **Companion · boutons et API** | Companion (onglet plein écran) | Boutons Bitfocus Companion prêts à copier (URL, en-tête, corps), constructeur et test de chaque route, référence de l'API |
 
 Visite guidée, bouton par bouton : [docs/REGIE.md](docs/REGIE.md).
@@ -56,6 +57,7 @@ Avec `stream.html`, tu n'as besoin d'aucune autre URL. Chaque overlay reste disp
 | `lower-third.html` | 3 lower thirds, gauche, centre et droite (transparent) : host, casters, annonces | Lower thirds, Régie |
 | `ticker.html` | Bandeau défilant en bas (transparent) | Ticker défilant, Régie |
 | `replay-bug.html` | Bug « REPLAY » en haut à droite, pendant un ralenti (transparent) | Régie |
+| `stage-timer.html` | Écran de production, **pas pour OBS** : temps en grand, barre du temps restant, lueur orange puis rouge ; s'adapte à tout format d'écran | Stage Timer |
 | `versus.html` | Présentation du match + rosters | Match, Veto des maps, Régie |
 | `veto.html` | Veto des maps en direct | Veto des maps, Match, Régie |
 | `veto-recap.html` | Récap : ordre des maps, picks, côtés | Veto des maps, Match, Régie |

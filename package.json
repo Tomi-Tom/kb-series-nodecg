@@ -85,6 +85,14 @@
         "headerColor": "#2b2fb5"
       },
       {
+        "name": "stage-timer",
+        "title": "Stage Timer · écrans de production",
+        "file": "stage-timer.html",
+        "width": 8,
+        "headerColor": "#2b2fb5",
+        "workspace": "4. Stage Timer"
+      },
+      {
         "name": "dual-cam",
         "title": "Écran 50/50 (dual-cam)",
         "file": "dual-cam.html",
@@ -218,6 +226,11 @@
       },
       {
         "file": "replay-bug.html",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "file": "stage-timer.html",
         "width": 1920,
         "height": 1080
       },

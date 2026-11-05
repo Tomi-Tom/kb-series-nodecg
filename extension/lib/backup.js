@@ -13,7 +13,7 @@ const { ROOT, BACKUPS } = require('./paths');
 const NAMES = [
 	'tournament', 'teams', 'playerData', 'playerProfiles', 'casters', 'schedule', 'planning', 'countdown',
 	'match', 'veto', 'matchVeto', 'bracket',
-	'scenesTexts', 'scenesRotation', 'liveTicker', 'liveLowerThirdPresets', 'mapsTransitionSettings',
+	'scenesTexts', 'scenesRotation', 'liveTicker', 'liveLowerThirdPresets', 'stageTimerPresets', 'mapsTransitionSettings',
 	'liveLowerThird', 'matchGraphics', 'mapsGraphics', 'playerStatsGraphic', 'playerDuel', 'bracketGraphics', 'streamScene', 'liveDualCam', 'liveReplayBug', 'fullscreenStinger', 'planningGraphic',
 ];
 // Overlays (ce qui peut être à l'antenne) : masqués après un import ou une restauration

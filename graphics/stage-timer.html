@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KB SERIES · Stage Timer</title>
+<!--
+	Écran de production : minuteur en très grand, barre du temps restant en bas, lueur orange puis rouge à l'approche de zéro.
+	Jamais à l'antenne : absent de stream.html. À ouvrir sur autant d'écrans que voulu (F11 pour le plein écran).
+	Contrairement aux overlays, la page n'a pas de taille fixe (pas de .kb-graphic) : elle remplit l'écran, quel que soit son format.
+	Replicant lu : stageTimer (panneau Stage Timer) : temps, titre et ses options, Global Time (l'heure actuelle à la place du temps). Calculs et heure du serveur : shared/stage-timer.js (KBStage).
+-->
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+	html, body { margin: 0; height: 100%; overflow: hidden; background: var(--kb-night-0); color: var(--kb-text); font-family: var(--kb-ui); -webkit-font-smoothing: antialiased; }
+	* { box-sizing: border-box; }
+	body { display: flex; flex-direction: column; --head: 13vh; --title: 6vh; --tone: var(--kb-blue-hi); --halo: rgba(var(--kb-blue-hi-rgb), .4); }
+	body[data-level="warn"] { --tone: var(--kb-orange); --halo: var(--kb-orange-glow); }
+	body[data-level="danger"], body[data-level="over"] { --tone: var(--kb-red); --halo: rgba(var(--kb-red-rgb), .7); }
+
+	body[data-size="s"] { --head: 10vh; --title: 4.5vh; }
+	body[data-size="l"] { --head: 19vh; --title: 11vh; }
+	body.no-title { --head: 0vh; }
+	body.no-title #head { display: none; }
+
+	/* --len = nombre de caractères : un titre long rétrécit pour tenir sur une ligne */
+	#head { flex: 0 0 auto; height: var(--head); padding: 3vh 4vw 0; text-align: center; font: 700 min(var(--title), calc(110vw / var(--len, 1)))/1.2 var(--kb-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--kb-gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	body[data-align="left"] #head { text-align: left; }
+	body[data-align="right"] #head { text-align: right; }
+	body[data-color="white"] #head { color: var(--kb-text); }
+	body[data-color="blue"] #head { color: var(--kb-blue-hi); }
+	body[data-color="tone"] #head { color: var(--tone); transition: color .4s linear; }
+	#main { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+
+	/* --w = largeur du texte en em (calculée au rendu) : le temps remplit la largeur sans jamais dépasser en hauteur */
+	#time { display: flex; font: 400 min(calc(92vw / var(--w, 2.3)), calc(79vh - var(--head)))/1 var(--kb-display); color: var(--kb-text); transition: color .4s linear, text-shadow .4s linear; }
+	/* Cases de largeur fixe : les chiffres d'Anton n'ont pas tous la même largeur, le temps tremblerait à chaque seconde */
+	#time span { flex: 0 0 auto; width: .5em; text-align: center; }
+	#time span.c { width: .24em; }
+	#time span.p { width: .42em; }
+	body[data-level="warn"] #time { color: var(--tone); text-shadow: 0 0 .05em var(--halo), 0 0 .16em var(--halo); }
+	body[data-level="danger"] #time, body[data-level="over"] #time { color: var(--tone); text-shadow: 0 0 .05em var(--halo), 0 0 .14em var(--halo), 0 0 .32em var(--halo); }
+	body.idle #time { color: var(--kb-muted); }
+	body.paused #time { opacity: .55; }
+
+	#badge { position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%); font: 700 min(4vh, 3vw)/1 var(--kb-ui); letter-spacing: .24em; text-transform: uppercase; color: var(--kb-gold-hi); }
+	#badge:empty { display: none; }
+	#net { position: absolute; top: 2vh; right: 2vw; padding: .4em .8em; font: 700 min(2.4vh, 1.8vw)/1 var(--kb-ui); letter-spacing: .12em; background: var(--kb-red); color: #fff; display: none; }
+	body.offline #net { display: block; }
+
+	/* Lueur sur les bords de l'écran : se voit même sans regarder les chiffres */
+	#glow { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 16vh 2vh var(--halo); transition: opacity .4s linear; }
+	body[data-level="warn"] #glow { opacity: .75; }
+	body[data-level="danger"] #glow { opacity: 1; animation: pulse 1.6s ease-in-out infinite; }
+	body[data-level="over"] #glow { opacity: 1; animation: pulse .7s ease-in-out infinite; }
+	body.paused #glow { animation: none; }
+	@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+	#bar { flex: 0 0 auto; height: 7vh; background: var(--kb-night-2); }
+	#bar.none { visibility: hidden; }
+	#fill { height: 100%; background: var(--tone); box-shadow: 0 0 3vh var(--halo); transform-origin: left center; transition: transform .12s linear, background-color .4s linear; }
+	body[data-level="over"] #bar { background: rgba(var(--kb-red-rgb), .35); }
+</style>
+</head>
+<body class="idle" data-level="normal">
+	<div id="glow"></div>
+	<div id="head"></div>
+	<div id="main"><div id="time"></div></div>
+	<div id="badge"></div>
+	<div id="bar"><div id="fill"></div></div>
+	<div id="net">HORS LIGNE</div>
+
+<script src="../shared/kb.js"></script>
+<script src="../shared/stage-timer.js"></script>
+<script>
+	const rep = nodecg.Replicant('stageTimer', { defaultValue: KBStage.normalize() });
+	const clock = KBStage.syncClock(nodecg);
+	const WIDTHS = { ':': ['c', .24], '+': ['p', .42] };
+	let shown = null;
+
+	function setTime(text) {
+		if (text === shown) return;
+		shown = text;
+		let w = 0;
+		KB.$('#time').innerHTML = [...text].map((ch) => {
+			const [cls, em] = WIDTHS[ch] || ['', .5];
+			w += em;
+			return `<span class="${cls}">${ch}</span>`;
+		}).join('');
+		KB.$('#time').style.setProperty('--w', w);
+	}
+
+	function render() {
+		if (rep.value === undefined) return;
+		const v = KBStage.view(rep.value, clock.now());
+		setTime(v.text);
+		document.body.dataset.level = v.level;
+		document.body.classList.toggle('idle', v.idle);
+		document.body.classList.toggle('paused', v.paused);
+		document.body.classList.toggle('offline', !!window.socket && window.socket.connected === false);
+		const t = KBStage.normalize(rep.value).title;
+		document.body.classList.toggle('no-title', !t.visible || !t.text);
+		Object.assign(document.body.dataset, { size: t.size, color: t.color, align: t.align });
+		KB.$('#head').textContent = t.text;
+		KB.$('#head').style.setProperty('--len', t.text.length || 1);
+		KB.$('#badge').textContent = v.paused ? 'Pause' : '';
+		KB.$('#bar').classList.toggle('none', v.ratio === null);
+		if (v.ratio !== null) KB.$('#fill').style.transform = `scaleX(${v.ratio})`;
+	}
+
+	// Minuterie plutôt que requestAnimationFrame : le temps doit avancer même si le navigateur cesse de dessiner la page
+	setInterval(render, 100);
+	KB.watch([rep], render);
+</script>
+</body>
+</html>
